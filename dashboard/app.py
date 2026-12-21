@@ -90,3 +90,53 @@ st.download_button(
 )
 
 st.caption("CogniStream | Developer Analytics Dashboard")
+
+
+# Developer Performance Insights
+st.divider()
+st.header("🏆 Developer Performance Insights")
+
+st.caption(
+    "Comparisons based on recorded GitHub activity, "
+    "not a direct measurement of developer productivity."
+)
+
+insight_col1, insight_col2, insight_col3 = st.columns(3)
+
+insight_col1.metric(
+    "Average Events per Active Day",
+    round(developer_data["events_per_active_day"].mean(), 2)
+)
+
+insight_col2.metric(
+    "Most Active Days",
+    int(developer_data["active_days"].max())
+)
+
+insight_col3.metric(
+    "Total Commits",
+    int(developer_data["total_commits"].sum())
+)
+
+st.subheader("Top Developers by Daily Activity")
+
+top_developers = developer_data.sort_values(
+    "events_per_active_day",
+    ascending=False
+).head(10)
+
+fig_performance = px.bar(
+    top_developers,
+    x="events_per_active_day",
+    y="developer_id",
+    orientation="h",
+    title="Top 10 Developers by Events per Active Day",
+    labels={
+        "events_per_active_day": "Events per Active Day",
+        "developer_id": "Developer"
+    }
+)
+
+fig_performance.update_layout(yaxis={"categoryorder": "total ascending"})
+
+st.plotly_chart(fig_performance, use_container_width=True)
